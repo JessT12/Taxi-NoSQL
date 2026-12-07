@@ -4,17 +4,13 @@ import csv
 import json
 from pathlib import Path
 
-CSV_NAME = "taxi_trips.csv"   #Name of CSV file
-
-BASE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-CSV_FILE = BASE / CSV_NAME
-
 
 # Convert each flat CSV row into one document:
 def convert_to_documents():
     documents = []
-    with open(CSV_FILE, newline="", encoding="utf-8-sig") as f:
-        for n, row in enumerate(csv.DictReader(f), start=1):
+    with open('data2.csv', 'r', newline='') as file:
+        data = csv.DictReader(file)
+        for n, row in enumerate(data, start=1):
             documents.append({
                 "_id": "T{:05d}".format(n),
                 "passengerCount": int(row["passenger_count"]),
@@ -22,14 +18,14 @@ def convert_to_documents():
                 "journey": {
                     "pickupLocationID": int(row["PULocationID"]),
                     "dropoffLocationID": int(row["DOLocationID"]),
-                    "pickupTime": (row["tpep_pickup_datetime"]),
-                    "dropoffTime": (row["tpep_dropoff_datetime"]),
+                    "pickupTime": row["tpep_pickup_datetime"],
+                    "dropoffTime": row["tpep_dropoff_datetime"],
                     "tripDistance": float(row["trip_distance"]),
                     "storeAndForwardFlag": row["store_and_fwd_flag"],
                 },
                 "payment": {
-                    "paymentType": int(row["payment_type"]),
-                    "rateCode": int(row["RatecodeID"]),
+                    "paymentType": row["payment_type"],
+                    "rateCode": row["RatecodeID"],
                     "fareAmount": float(row["fare_amount"]),
                     "extra": float(row["extra"]),
                     "mtaTax": float(row["mta_tax"]),
@@ -68,7 +64,6 @@ class MockCollection:
                 if all(document.get(field) == value for field, value in query.items())]
 
     def update_one(self, query, updates):
-        # Simplified MongoDB $set support for top-level fields only.
         if set(updates) != {"$set"}:
             raise ValueError("Only {$set: {...}} is supported in this simulation")
         for document in self.records.values():
@@ -106,20 +101,30 @@ def main():
     print("\nNYC TAXI - MongoDB DOCUMENT SIMULATION")
     print("Converted CSV rows into", len(db.trips.find()), "trip documents.")
     while True:
-        print("\n1. Display trip documents")
-        print("2. Retrieve a trip by trip ID")
-        print("3. Save documents as JSON")
+        print("\n1. Display trip documents") #Displays 
+        print("2. Retrieve a trip by trip ID") #Displays one trip using find_one() on TripID
+        print("3. Save documents as JSON") #Converts all trips into a .json file
+        print("4. Update passenger count") #Updates the passenger count
         print("6. Exit")
         choice = input("Enter choice (1-3 or 6): ").strip()
         if choice == "1":
-            count = input("How many trips to display? (Enter for 5): ").strip()
-            for doc in db.trips.find()[:int(count) if count else 5]:
+            for doc in db.trips.find():
                 show(doc)
         elif choice == "2":
             trip_id = input("Enter trip ID (e.g., T00001): ").strip().upper()
             show(db.trips.find_one({"_id": trip_id}))
         elif choice == "3":
             save_documents()
+        elif choice == "4":
+            tripID = input("Enter TripID (e.g., T00001): ").strip().upper()
+            passenger_count = input("Update passenger count: ").strip()
+            if not passenger_count.isdigit():
+                print("Invalid input.")
+            elif db.trips.update_one({"_id": tripID}, {"$set": {"passengerCount": passenger_count}}):
+               print("Updated document:")
+               show(db.trips.find_one({"_id": tripID}))
+            else:
+               print("Order not found.")
         elif choice == "6":
             print("Exiting simulation.")
             break

@@ -1,5 +1,7 @@
+# ==========================================================
+# CSV to MongoDB-style document database simulation - TAXI TRIP DATA
+# ==========================================================
 
-"""NYC Taxi Revenue: CSV to MongoDB-style document database simulation"""
 import csv
 import json
 from pathlib import Path
@@ -13,8 +15,8 @@ def convert_to_documents():
         for n, row in enumerate(data, start=1):
             documents.append({
                 "_id": "T{:05d}".format(n),
-                "passengerCount": int(row["passenger_count"]),
-                "vendorID": int(row["VendorID"]),
+                "passengerCount": row["passenger_count"],
+                "vendorID": row["VendorID"],
                 "journey": {
                     "pickupLocationID": int(row["PULocationID"]),
                     "dropoffLocationID": int(row["DOLocationID"]),

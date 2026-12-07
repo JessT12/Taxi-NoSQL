@@ -1,8 +1,16 @@
+# ==========================================================
+# NoSQL WIDE COLUMN STORE - TAXI TRIP DATA
+# ==========================================================
 import csv
+
+#function for retrieving partition for specfic vendor and month
+def get_trips(partitions, vendor, month):
+    key = f"{vendor}_{month}"          
+    return partitions.get(key, [])
 
 partitions = {}
 
-with open('data2.csv', 'r', newline='') as file:
+with open('data.csv', 'r', newline='') as file:
     data = csv.DictReader(file)
     tripID = 0
 
@@ -37,23 +45,47 @@ p1 = partitions["1_2020-01"]
 
 print("Partition 1_2020-01")
 print("trip_day  trip_time  trip_id")
-for t in p1[:40]:
-    print(t["trip_day"], "   ", t["trip_time"], "  ", t["trip_id"])
+for t in p1[:10]:
+    print(t["trip_day"], "      ", t["trip_time"], "     ", t["trip_id"])
 
+print()
 
 p2 = partitions["2_2020-01"]
 
 print("Partition 2_2020-01")
 print("trip_day  trip_time  trip_id")
-for t in p2[:40]:
-    print(t["trip_day"], "   ", t["trip_time"], "  ", t["trip_id"])
+for t in p2[:10]:
+    print(t["trip_day"], "      ", t["trip_time"], "     ", t["trip_id"])
+
+print()
+
+p3 = partitions["2_2019-12"]
+
+print("Partition 2_2019-12")
+print("trip_day  trip_time  trip_id")
+for t in p3[:10]:
+    print(t["trip_day"], "      ", t["trip_time"], "     ", t["trip_id"])
+
+trips = get_trips(partitions, "1", "2020-01")
+
+print(f"{'Day':<5}{'Time':<10}{'Trip ID':>9}{'Pass.':>7}{'Dist.':>8}{'Pay':>5}"
+      f"{'Fare':>9}{'Tip':>8}{'Tolls':>8}{'Total':>9}")
+
+for t in trips[:10]:
+    print(f"{t['trip_day']:<5}{t['trip_time']:<10}{t['trip_id']:>9}"
+          f"{t['passenger_count']:>7}{t['trip_distance']:>8}{t['payment_type']:>5}"
+          f"{t['fare_amount']:>9}{t['tip_amount']:>8}{t['tolls_amount']:>8}"
+          f"{t['total_amount']:>9}")
 
 
+
+# ==========================================================
 ## Design B: Partition by Trip Date with Hash Bucketing ##
+# ==========================================================
 buckets = 4 #Number of buckets
 partitionsB = {}
 
-with open('data2.csv', 'r', newline='') as file:
+with open('data.csv', 'r', newline='') as file:
     data = csv.DictReader(file)
     tripID = 0
 

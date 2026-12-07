@@ -108,11 +108,9 @@ def main():
     while True:
         print("\n1. Display trip documents")
         print("2. Retrieve a trip by trip ID")
-        print("3. Retrieve trips by vendor ID")
-        print("4. Update passenger count")
-        print("5. Save documents as JSON")
+        print("3. Save documents as JSON")
         print("6. Exit")
-        choice = input("Enter choice (1-6): ").strip()
+        choice = input("Enter choice (1-3 or 6): ").strip()
         if choice == "1":
             count = input("How many trips to display? (Enter for 5): ").strip()
             for doc in db.trips.find()[:int(count) if count else 5]:
@@ -121,27 +119,6 @@ def main():
             trip_id = input("Enter trip ID (e.g., T00001): ").strip().upper()
             show(db.trips.find_one({"_id": trip_id}))
         elif choice == "3":
-            vendor = input("Enter vendor ID (1 or 2): ").strip()
-            if not vendor.isdigit():
-                print("Vendor ID must be a number.")
-                continue
-            matches = db.trips.find({"vendorID": int(vendor)})
-            print(len(matches), "matching trips found.")
-            for doc in matches[:5]:
-                show(doc)
-            if len(matches) > 5:
-                print("... showing the first 5 only.")
-        elif choice == "4":
-            trip_id = input("Enter trip ID: ").strip().upper()
-            count = input("New passenger count (1-6): ").strip()
-            if not count.isdigit() or not 1 <= int(count) <= 6:
-                print("Invalid passenger count.")
-            elif db.trips.update_one({"_id": trip_id}, {"$set": {"passengerCount": int(count)}}):
-                print("Updated document:")
-                show(db.trips.find_one({"_id": trip_id}))
-            else:
-                print("Trip not found.")
-        elif choice == "5":
             save_documents()
         elif choice == "6":
             print("Exiting simulation.")

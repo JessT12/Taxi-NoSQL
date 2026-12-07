@@ -54,10 +54,15 @@ with open('data.csv', 'r', newline='') as file:
         document["Total_Tolls"] += cleanup(row['tolls_amount'])
         document["Total_Revenue"] += cleanup(row['total_amount'])
 
+
 #Round the total values to two decimal places for better readability
 for document in TaxiDB.values():
     for field in ["Total_Fare", "Total_Tips", "Total_Tolls", "Total_Revenue"]:
         document[field] = round(document[field], 2)
+
+#create json file
+with open("key_value_output.json", "w") as file:
+    json.dump(TaxiDB, file, indent=4)
 
 print(json.dumps(TaxiDB, indent=4))
 

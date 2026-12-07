@@ -37,7 +37,7 @@ with open('data.csv', 'r', newline='') as file:
             "tolls_amount": row['tolls_amount'],
             "total_amount": row['total_amount']
         })
-
+"""
 for p in partitions:
     partitions[p].sort(key=lambda t: (t["trip_day"], t["trip_time"], t["trip_id"]))
 
@@ -66,6 +66,8 @@ print("trip_day  trip_time  trip_id")
 for t in p3[:10]:
     print(t["trip_day"], "      ", t["trip_time"], "     ", t["trip_id"])
 
+print()
+
 trips = get_trips(partitions, "1", "2020-01")
 
 print(f"{'Day':<5}{'Time':<10}{'Trip ID':>9}{'Pass.':>7}{'Dist.':>8}{'Pay':>5}"
@@ -77,7 +79,9 @@ for t in trips[:10]:
           f"{t['fare_amount']:>9}{t['tip_amount']:>8}{t['tolls_amount']:>8}"
           f"{t['total_amount']:>9}")
 
+print()
 
+"""
 
 # ==========================================================
 ## Design B: Partition by Trip Date with Hash Bucketing ##
@@ -117,12 +121,12 @@ for p in partitionsB:
     partitionsB[p].sort(key=lambda t: (t["trip_id"]))
 
 
-print("Bucket assignments for 2019-12-31")
+print("Bucket assignments for 2020-01-01")
 print("bucket_id  partition_key     trip_count  first_trip_ids")
 
 total = 0
 for b in range(buckets):
-    k = f"{'2019-12-31'}_{b}"
+    k = f"{'2020-01-01'}_{b}"
     rows = partitionsB.get(k, [])
     total += len(rows)
     sample_ids = [r["trip_id"] for r in rows[:5]]
@@ -133,11 +137,12 @@ print("Total trips across buckets:", total)
 
 day_records = []
 for b in range(buckets):
-    day_records.extend(partitionsB.get(f"{'2019-12-31'}_{b}", []))
+    day_records.extend(partitionsB.get(f"{'2020-01-01'}_{b}", []))
 
 # merge into one ordered result (by time, then trip_id)
 day_records.sort(key=lambda t: (t["trip_time"], t["trip_id"]))
 
-print(f"Retrieved {len(day_records)} records for 2019-12-31")
+print(f"Retrieved {len(day_records)} records for 2020-01-01")
+print(f"{'Trip ID':<8}{'Time':<10}{'Fare':>9}{'Total':>9}")
 for r in day_records[:10]:
-    print(r["trip_id"], r["trip_time"], r["fare_amount"], r["total_amount"])
+    print(f"{r['trip_id']:<8}{r['trip_time']:<10}{r['fare_amount']:>9}{r['total_amount']:>9}")
